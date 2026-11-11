@@ -1,4 +1,4 @@
-{{ config(distributed_by='order_id') }}
+{{ config(distributed_by='order_id', orientation='column') }}
 -- Задание 4. Факт заказов: одна строка — один заказ. Тестовые заказы в витрину не попадают.
 -- Материализация — table (задана для папки marts в dbt_project.yml).
 select
@@ -8,6 +8,7 @@ select
     ordered_at,
     order_status,
     order_amount,
+    items_count,
     paid_amount,
     refunded_amount,
     net_paid_amount,

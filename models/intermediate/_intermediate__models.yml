@@ -4,10 +4,12 @@ models:
   - name: int_orders_with_payments
     description: >
       Одна строка — один заказ (включая тестовые), к нему пристыкованы итоги по платежам.
-      Платежи сначала свёрнуты до заказа, потом присоединены left join: заказ без платежей не теряется.
+      Платежи и позиции сначала свёрнуты до заказа, потом присоединены left join: заказ без платежей не теряется.
     columns:
       - name: order_id
         description: "Номер заказа."
+      - name: items_count
+        description: "Число разных товаров в заказе."
       - name: successful_payments_count
         description: "Число успешных оплат без возвратов."
       - name: paid_amount
@@ -17,10 +19,37 @@ models:
       - name: net_paid_amount
         description: "Оплачено минус возвращено."
       - name: is_confirmed
-        description: "Подтверждённая покупка: статус paid и хотя бы одна успешная оплата."
+        description: '{{ doc("confirmed_order") }}'
       - name: success_operations_count
         description: "Число операций в статусе success, включая возвраты."
       - name: failed_operations_count
         description: "Число неуспешных операций."
       - name: pending_operations_count
         description: "Число операций в ожидании."
+
+  - name: int_product_categories
+    description: >
+      Развёрнутое дерево категорий: одна строка — одна категория, к ней пристыкованы родитель и категория верхнего уровня.
+    columns:
+      - name: category_id
+        description: "Номер категории."
+      - name: parent_category_name
+        description: "Название родительской категории; пусто у верхнего уровня."
+      - name: root_category_name
+        description: "Категория верхнего уровня: Electronics или Home."
+
+  - name: int_order_items_with_orders
+    description: >
+      Одна строка — один товар в заказе (включая тестовые), к ней пристыкованы клиент, дата, статус и признак подтверждённой покупки.
+    columns:
+      - name: order_item_id
+        description: "Ключ позиции вида 101-1."
+
+  - name: int_customer_orders
+    description: >
+      Одна строка — клиент с хотя бы одной подтверждённой покупкой: первая покупка и итоги по подтверждённым заказам.
+    columns:
+      - name: customer_id
+        description: "Номер клиента."
+      - name: first_confirmed_order_id
+        description: "Первый подтверждённый заказ (при одинаковом времени — с меньшим номером)."
